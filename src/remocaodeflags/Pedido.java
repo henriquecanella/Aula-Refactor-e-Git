@@ -11,8 +11,8 @@ public class Pedido {
         return valor;
     }
     
-    public void setValor(double valor) {
-        this.valor = valor;
+    public double setValor(double valor) {
+        return this.valor = valor;
     }
 }
 
