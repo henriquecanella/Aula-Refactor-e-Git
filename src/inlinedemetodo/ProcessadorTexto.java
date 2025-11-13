@@ -13,11 +13,8 @@ package inlinedemetodo;
 public class ProcessadorTexto {
     
     public String processar(String texto) {
-        return formatarTexto(texto);
+        return  texto.trim().toLowerCase();
     }
-    
-    private String formatarTexto(String texto) {
-        return texto.trim().toLowerCase();
-    }
+
 }
 
