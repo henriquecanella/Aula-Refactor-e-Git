@@ -12,11 +12,15 @@ package extracaodevariaveis;
 public class CalculadoraPreco {
     
     public double calcularPrecoFinal(double precoBase, int quantidade, double taxaImposto) {
-        return precoBase * quantidade * (1 + taxaImposto) - (precoBase * quantidade * 0.1) + 5.0;
+        double preco = precoBase * quantidade * 0.1;
+        double imposto = (1 + taxaImposto)
+        return precoBase * quantidade * imposto - preco + 5.0;
     }
     
     public boolean podeAplicarDesconto(double preco, int quantidade, boolean clienteVIP) {
-        return (preco > 100 && quantidade > 5) || (clienteVIP && preco > 50);
+        boolean cond1 = (preco > 100 && quantidade > 5);
+        boolean cond2 = (clienteVIP && preco > 50);
+        return cond1 || cond2 ;
     }
 }
 
