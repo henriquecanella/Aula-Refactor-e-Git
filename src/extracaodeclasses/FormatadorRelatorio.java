@@ -7,19 +7,19 @@ package extracaodeclasses;
  */
 public class FormatadorRelatorio {
     
-    public void formatarTitulo(String titulo) {
+    public String formatarTitulo(String titulo) {
         String tituloFormatado = "=== " + titulo.toUpperCase() + " ===";
-        System.out.println(tituloFormatado);
+        return tituloFormatado;
     }
     
-    public void formatarConteudo(String conteudo) {
+    public String formatarConteudo(String conteudo) {
         String conteudoFormatado = "  " + conteudo.replace("\n", "\n  ");
-        System.out.println(conteudoFormatado);
+        return conteudoFormatado;
     }
     
-    public void formatarRodape(String rodape) {
+    public String formatarRodape(String rodape) {
         String rodapeFormatado = "--- " + rodape + " ---";
-        System.out.println(rodapeFormatado);
+        return rodapeFormatado;
     }
 }
 

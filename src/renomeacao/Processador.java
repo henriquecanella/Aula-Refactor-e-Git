@@ -11,7 +11,7 @@ package renomeacao;
  */
 public class Processador {
     
-    public void proc(String txt, int n) {
+    public void processar(String txt, int n) {
         String r = "";
         for (int i = 0; i < n; i++) {
             r = r + txt;
