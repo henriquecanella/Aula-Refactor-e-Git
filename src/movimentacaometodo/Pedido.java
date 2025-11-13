@@ -10,5 +10,14 @@ public class Pedido {
     public double getValorTotal() {
         return valorTotal;
     }
+
+    public double calcularDesconto() {
+        if (getValorTotal() > 1000) {
+            return getValorTotal() * 0.10;
+        } else if (getValorTotal() > 500) {
+            return getValorTotal() * 0.05;
+        }
+        return 0;
+    }
 }
 
