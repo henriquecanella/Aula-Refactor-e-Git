@@ -13,86 +13,90 @@ public class GildedRose {
     }
 
     public void updateQuality() {
-        for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals(AGED_BRIE)
-                    && !items[i].name.equals(BACKSTAGE_PASSES)
-                    && !items[i].name.equals(CONJURED_CAKE)
-                    && !items[i].name.equals(ETERNAL_ARTIFACT)) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals(SULFURAS)) {
-                        items[i].quality = items[i].quality - 1;
-                        // Additional degradation for perishable items
-                        if (items[i].name.contains(PERISHABLE)) {
-                            items[i].quality = items[i].quality - 1;
-                        }
-                    }
-                }
-            } else {
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                    if (items[i].name.equals(BACKSTAGE_PASSES)) {
-                        if (items[i].sellIn < 11) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                        if (items[i].sellIn < 6) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    } else if (items[i].name.equals(CONJURED_CAKE)) {
-                        // Conjured items degrade twice as fast
-                        items[i].quality = items[i].quality + 1; // But for quality increase? Wait, adjust logic
-                    } else if (items[i].name.equals(ETERNAL_ARTIFACT)) {
-                        // Increases quality over time, but slowly
-                        if (items[i].sellIn % 2 == 0) {
-                            items[i].quality = items[i].quality + 1;
-                        }
+        for (Item item : items) {
+            updateSingleItem(item);
+        }
+    }
+
+    private void updateSingleItem(Item item) {
+        if (!item.name.equals(AGED_BRIE)
+                && !item.name.equals(BACKSTAGE_PASSES)
+                && !item.name.equals(CONJURED_CAKE)
+                && !item.name.equals(ETERNAL_ARTIFACT)) {
+            if (item.quality > 0) {
+                if (!item.name.equals(SULFURAS)) {
+                    item.quality = item.quality - 1;
+                    // Additional degradation for perishable item
+                    if (item.name.contains(PERISHABLE)) {
+                        item.quality = item.quality - 1;
                     }
                 }
             }
-
-            if (!items[i].name.equals(SULFURAS) && !items[i].name.equals(ETERNAL_ARTIFACT)) {
-                items[i].sellIn = items[i].sellIn - 1;
+        } else {
+            if (item.quality < 50) {
+                item.quality = item.quality + 1;
+                if (item.name.equals(BACKSTAGE_PASSES)) {
+                    if (item.sellIn < 11) {
+                        if (item.quality < 50) {
+                            item.quality = item.quality + 1;
+                        }
+                    }
+                    if (item.sellIn < 6) {
+                        if (item.quality < 50) {
+                            item.quality = item.quality + 1;
+                        }
+                    }
+                } else if (item.name.equals(CONJURED_CAKE)) {
+                    // Conjured item degrade twice as fast
+                    item.quality = item.quality + 1; // But for quality increase? Wait, adjust logic
+                } else if (item.name.equals(ETERNAL_ARTIFACT)) {
+                    // Increases quality over time, but slowly
+                    if (item.sellIn % 2 == 0) {
+                        item.quality = item.quality + 1;
+                    }
+                }
             }
+        }
 
-            if (items[i].sellIn < 0) {
-                if (!items[i].name.equals(AGED_BRIE)) {
-                    if (!items[i].name.equals(BACKSTAGE_PASSES)) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals(SULFURAS)) {
-                                items[i].quality = items[i].quality - 1;
-                                if (items[i].name.equals(CONJURED_CAKE)) {
-                                    items[i].quality = items[i].quality - 1; // Extra degradation
-                                }
-                                // Handle perishable post-sellIn
-                                if (items[i].name.contains(PERISHABLE)) {
-                                    items[i].quality = items[i].quality - 2;
-                                }
+        if (!item.name.equals(SULFURAS) && !item.name.equals(ETERNAL_ARTIFACT)) {
+            item.sellIn = item.sellIn - 1;
+        }
+
+        if (item.sellIn < 0) {
+            if (!item.name.equals(AGED_BRIE)) {
+                if (!item.name.equals(BACKSTAGE_PASSES)) {
+                    if (item.quality > 0) {
+                        if (!item.name.equals(SULFURAS)) {
+                            item.quality = item.quality - 1;
+                            if (item.name.equals(CONJURED_CAKE)) {
+                                item.quality = item.quality - 1; // Extra degradation
+                            }
+                            // Handle perishable post-sellIn
+                            if (item.name.contains(PERISHABLE)) {
+                                item.quality = item.quality - 2;
                             }
                         }
-                    } else {
-                        items[i].quality = 0;
                     }
                 } else {
-                    if (items[i].quality < 50) {
-                        items[i].quality = items[i].quality + 1;
-                    }
+                    item.quality = 0;
                 }
-                // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-                if (items[i].name.equals(ETERNAL_ARTIFACT) && items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
+            } else {
+                if (item.quality < 50) {
+                    item.quality = item.quality + 1;
                 }
             }
+            // Additional logic for eternal item after sellIn (though sellIn doesn't change)
+            if (item.name.equals(ETERNAL_ARTIFACT) && item.quality < 50) {
+                item.quality = item.quality + 1;
+            }
+        }
 
-            // Ensure quality bounds
-            if (items[i].quality > 50 && !items[i].name.equals(SULFURAS)) {
-                items[i].quality = 50;
-            }
-            if (items[i].quality < 0) {
-                items[i].quality = 0;
-            }
+        // Ensure quality bounds
+        if (item.quality > 50 && !item.name.equals(SULFURAS)) {
+            item.quality = 50;
+        }
+        if (item.quality < 0) {
+            item.quality = 0;
         }
     }
 }
