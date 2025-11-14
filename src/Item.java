@@ -14,85 +14,53 @@ public class Item {
         return this.name + ", " + this.sellIn + ", " + this.quality;
     }
 
-    public void update() {
-        if (!this.name.equals("Aged Brie")
-                && !this.name.equals("Backstage passes to a TAFKAL80ETC concert")
-                && !this.name.equals("Conjured Mana Cake")
-                && !this.name.equals("Eternal Artifact")) {
-            if (this.quality > 0) {
-                if (!this.name.equals("Sulfuras, Hand of Ragnaros")) {
-                    this.quality = this.quality - 1;
-                    // Additional degradation for perishable items
-                    if (this.name.contains("Perishable")) {
-                        this.quality = this.quality - 1;
-                    }
-                }
-            }
-        } else {
-            if (this.quality < 50) {
-                this.quality = this.quality + 1;
-                if (this.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                    if (this.sellIn < 11) {
-                        if (this.quality < 50) {
-                            this.quality = this.quality + 1;
-                        }
-                    }
-                    if (this.sellIn < 6) {
-                        if (this.quality < 50) {
-                            this.quality = this.quality + 1;
-                        }
-                    }
-                } else if (this.name.equals("Conjured Mana Cake")) {
-                    // Conjured items degrade twice as fast
-                    this.quality = this.quality + 1; // But for quality increase? Wait, adjust logic
-                } else if (this.name.equals("Eternal Artifact")) {
-                    // Increases quality over time, but slowly
-                    if (this.sellIn % 2 == 0) {
-                        this.quality = this.quality + 1;
-                    }
-                }
-            }
-        }
+    protected void increaseQuality(int amount) {
+        quality = Math.min(50, quality + amount);
+    }
 
-        if (!this.name.equals("Sulfuras, Hand of Ragnaros") && !this.name.equals("Eternal Artifact")) {
-            this.sellIn = this.sellIn - 1;
-        }
+    protected void decreaseQuality(int amount) {
+        quality = Math.max(0, quality - amount);
+    }
 
-        if (this.sellIn < 0) {
-            if (!this.name.equals("Aged Brie")) {
-                if (!this.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                    if (this.quality > 0) {
-                        if (!this.name.equals("Sulfuras, Hand of Ragnaros")) {
-                            this.quality = this.quality - 1;
-                            if (this.name.equals("Conjured Mana Cake")) {
-                                this.quality = this.quality - 1; // Extra degradation
-                            }
-                            // Handle perishable post-sellIn
-                            if (this.name.contains("Perishable")) {
-                                this.quality = this.quality - 2;
-                            }
-                        }
-                    }
-                } else {
-                    this.quality = this.quality - this.quality;
-                }
-            } else {
-                if (this.quality < 50) {
-                    this.quality = this.quality + 1;
-                }
-            }
-            // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-            if (this.name.equals("Eternal Artifact") && this.quality < 50) {
-                this.quality = this.quality + 1;
-            }
-        }
+    protected void decreaseSellIn(int amount) {
+        sellIn = sellIn - amount;
+    }
 
-        // Ensure quality bounds
-        if (this.quality > 50 && !this.name.equals("Sulfuras, Hand of Ragnaros")) {
-            this.quality = 50;
+    protected void ensureQualityBounds() {
+        if (quality > 50) {
+            quality = 50;
         }
-        if (this.quality < 0) {
-            this.quality = 0;
+        if (quality < 0) {
+            quality = 0;
         }
     }
+
+    public void update() {
+        decreaseQuality(1);
+        decreaseSellIn(1);
+
+        if (sellIn < 0) {
+            decreaseQuality(1);
+        }
+
+        ensureQualityBounds();
+    }
+
+    public static Item createItem(String name, int sellIn, int quality) {
+        switch (name) {
+            case "Aged Brie":
+                return new AgedBrie(name, sellIn, quality);
+            case "Sulfuras, Hand of Ragnaros":
+                return new Sulfuras(name, sellIn, quality);
+            case "Backstage passes to a TAFKAL80ETC concert":
+                return new BackstagePass(name, sellIn, quality);
+            case "Conjured Mana Cake":
+                return new Conjured(name, sellIn, quality);
+            case "Eternal Artifact":
+                return new EternalArtifact(name, sellIn, quality);
+            default:
+                return new Item(name, sellIn, quality);
+        }
+    }
+
 }
