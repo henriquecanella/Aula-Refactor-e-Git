@@ -10,17 +10,23 @@ package substituicaodecondicionalporpolimorfismo;
  * DICA: Use herança e polimorfismo para eliminar condicionais baseados em tipo.
  */
 public class CalculadoraImposto {
+
+    private Contribuinte getEstrategiaContribuinte(String tipo) {
+        if (tipo.equals("PESSOA_FISICA")) {
+            return new PessoaFisica();
+        } else if (tipo.equals("PESSOA_JURIDICA")) {
+            return new PessoaJuridica();
+        } else if (tipo.equals("MEI")) {
+            return new MEI();
+        } else {
+            return new OutroTipo();
+        }
+    }
     
     public double calcularImposto(String tipo, double valor) {
-        if (tipo.equals("PESSOA_FISICA")) {
-            return valor * 0.10;
-        } else if (tipo.equals("PESSOA_JURIDICA")) {
-            return valor * 0.15;
-        } else if (tipo.equals("MEI")) {
-            return valor * 0.05;
-        } else {
-            return valor * 0.20;
-        }
+        Contribuinte estrategia = getEstrategiaContribuinte(tipo);
+
+        return estrategia.calcularImposto(valor);
     }
 }
 
