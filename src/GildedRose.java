@@ -5,87 +5,125 @@ public class GildedRose {
         this.items = items;
     }
 
+    /*
+        Primeiramente tentei dividir em subrotinas, mas logo percebi que fazia mais sentido separar por item,
+        visto que tem itens que não mudam quase nada e outros que passam por diversas verificações. Maior parte dos
+        if eram checando os nomes dos itens, então só de fazer o switch case o código já ficou bem mais limpo.
+     */
     public void updateQuality() {
+
         for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals("Aged Brie")
-                    && !items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")
-                    && !items[i].name.equals("Conjured Mana Cake")
-                    && !items[i].name.equals("Eternal Artifact")) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                        items[i].quality = items[i].quality - 1;
-                        // Additional degradation for perishable items
-                        if (items[i].name.contains("Perishable")) {
-                            items[i].quality = items[i].quality - 1;
-                        }
-                    }
-                }
-            } else {
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                    if (items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].sellIn < 11) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                        if (items[i].sellIn < 6) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    } else if (items[i].name.equals("Conjured Mana Cake")) {
-                        // Conjured items degrade twice as fast
-                        items[i].quality = items[i].quality + 1; // But for quality increase? Wait, adjust logic
-                    } else if (items[i].name.equals("Eternal Artifact")) {
-                        // Increases quality over time, but slowly
-                        if (items[i].sellIn % 2 == 0) {
-                            items[i].quality = items[i].quality + 1;
-                        }
-                    }
-                }
+            switch (items[i].name) {
+                case "Backstage passes to a TAFKAL80ETC concert" -> caseBackstagePasses(i);
+                case "Sulfuras, Hand of Ragnaros" -> caseSulfurasRagnaros(i);
+                case "Aged Brie" -> caseAgedBrie(i);
+                case "Eternal Artifact" -> caseEternalArtifact(i);
+                case "Conjured Mana Cake" -> caseConjuredManaCake(i);
+                case "Perishable Fruit" -> casePerishableFruit(i);
+                case "Elixir of the Mongoose" -> caseElixirMongoose(i);
+                case "+5 Dexterity Vest" -> caseDexterityVest(i);
             }
+            ensureQualityBounds(i);
+        }
+    }
 
-            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros") && !items[i].name.equals("Eternal Artifact")) {
-                items[i].sellIn = items[i].sellIn - 1;
-            }
 
-            if (items[i].sellIn < 0) {
-                if (!items[i].name.equals("Aged Brie")) {
-                    if (!items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                                items[i].quality = items[i].quality - 1;
-                                if (items[i].name.equals("Conjured Mana Cake")) {
-                                    items[i].quality = items[i].quality - 1; // Extra degradation
-                                }
-                                // Handle perishable post-sellIn
-                                if (items[i].name.contains("Perishable")) {
-                                    items[i].quality = items[i].quality - 2;
-                                }
-                            }
-                        }
-                    } else {
-                        items[i].quality = items[i].quality - items[i].quality;
-                    }
-                } else {
-                    if (items[i].quality < 50) {
-                        items[i].quality = items[i].quality + 1;
-                    }
-                }
-                // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-                if (items[i].name.equals("Eternal Artifact") && items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                }
-            }
+    private void caseAgedBrie(int i){
+        items[i].sellIn--;
 
-            // Ensure quality bounds
-            if (items[i].quality > 50 && !items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                items[i].quality = 50;
+        if (items[i].quality < 50) {
+            items[i].quality++;
+        }
+
+        if (items[i].sellIn < 0 && items[i].quality < 50) {
+            items[i].quality++;
+        }
+    }
+
+    private void caseDexterityVest(int i){
+        items[i].sellIn--;
+
+        if (items[i].quality > 0) {
+            items[i].quality--;
+        }
+
+        if (items[i].sellIn < 0 && items[i].quality > 0) {
+            items[i].quality--;
+        }
+    }
+
+    private void caseSulfurasRagnaros(int i){
+        //it looks like this is one does nothing :)
+    }
+
+    private void casePerishableFruit(int i){
+        items[i].sellIn--;
+
+        if (items[i].quality > 0) {
+            items[i].quality -= 2;
+        }
+
+        if (items[i].sellIn < 0 && items[i].quality > 0) {
+            items[i].quality -= 2;
+        }
+    }
+
+    private void caseElixirMongoose(int i){
+        items[i].sellIn--;
+
+        if (items[i].quality > 0) {
+            items[i].quality--;
+        }
+
+        if (items[i].sellIn < 0 && items[i].quality > 0) {
+            items[i].quality--;
+        }
+    }
+
+    private void caseEternalArtifact(int i) {
+
+        if (items[i].quality > 0 && items[i].quality < 50) {
+            items[i].quality++;
+        }
+
+        if (items[i].sellIn % 2 == 0) {
+            items[i].quality++;
+        }
+
+    }
+
+    private void caseConjuredManaCake(int i) {
+        items[i].sellIn--;
+
+        if (items[i].quality > 0) {
+            items[i].quality += 2;
+        }
+
+        if (items[i].sellIn < 0 && items[i].quality > 0) {
+            items[i].quality -= 2;
+        }
+    }
+
+    private void caseBackstagePasses(int i) {
+        items[i].sellIn--;
+
+        if (items[i].quality < 50) {
+            items[i].quality++;
+            if (items[i].sellIn < 10 && items[i].quality < 50) {
+                items[i].quality++;
             }
-            if (items[i].quality < 0) {
-                items[i].quality = 0;
+            if (items[i].sellIn < 5 && items[i].quality < 50) {
+                items[i].quality++;
             }
+        }
+    }
+
+    private void ensureQualityBounds(int i) {
+        if (items[i].quality > 50 && !items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
+            items[i].quality = 50;
+        }
+        if (items[i].quality < 0) {
+            items[i].quality = 0;
         }
     }
 }
