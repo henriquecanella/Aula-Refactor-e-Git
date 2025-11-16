@@ -1,6 +1,13 @@
 public class GildedRose {
     Item[] items;
 
+    private static final String AGED_BRIE = "Aged Brie";
+    private static final String BACKSTAGE_PASS = "Backstage passes to a TAFKAL80ETC concert";
+    private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
+    private static final String CONJURED_CAKE = "Conjured Mana Cake";
+    private static final String ETERNAL_ARTIFACT = "Eternal Artifact";
+    private static final String PERISHABLE = "Perishable";
+
     public GildedRose(Item[] items) {
         this.items = items;
     }
@@ -21,18 +28,18 @@ public class GildedRose {
     }
 
     private void updateItemQualityLogic(Item item) {
-        if (!item.name.equals("Aged Brie")
-                && !item.name.equals("Backstage passes to a TAFKAL80ETC concert")
-                && !item.name.equals("Eternal Artifact")) {
+        if (!item.name.equals(AGED_BRIE)
+                && !item.name.equals(BACKSTAGE_PASS)
+                && !item.name.equals(ETERNAL_ARTIFACT)) {
             if (item.quality > 0) {
-                if (!item.name.equals("Sulfuras, Hand of Ragnaros")) {
+                if (!item.name.equals(SULFURAS)) {
                     item.quality = item.quality - 1;
                     // Additional degradation for perishable items
-                    if (item.name.contains("Perishable")) {
+                    if (item.name.contains(PERISHABLE)) {
                         item.quality = item.quality - 1;
                     }
                     // Conjured items degrade twice as fast
-                    if (item.name.equals("Conjured Mana Cake")) {
+                    if (item.name.equals(CONJURED_CAKE)) {
                         item.quality = item.quality - 1;
                     }
                 }
@@ -40,7 +47,7 @@ public class GildedRose {
         } else {
             if (item.quality < 50) {
                 item.quality = item.quality + 1;
-                if (item.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
+                if (item.name.equals(BACKSTAGE_PASS)) {
                     if (item.sellIn < 11) {
                         if (item.quality < 50) {
                             item.quality = item.quality + 1;
@@ -51,7 +58,7 @@ public class GildedRose {
                             item.quality = item.quality + 1;
                         }
                     }
-                } else if (item.name.equals("Eternal Artifact")) {
+                } else if (item.name.equals(ETERNAL_ARTIFACT)) {
                     // Increases quality over time, but slowly
                     if (item.sellIn % 2 == 0) {
                         item.quality = item.quality + 1;
@@ -62,22 +69,22 @@ public class GildedRose {
     }
 
     private void updateItemSellIn(Item item) {
-        if (!item.name.equals("Sulfuras, Hand of Ragnaros") && !item.name.equals("Eternal Artifact")) {
+        if (!item.name.equals(SULFURAS) && !item.name.equals(ETERNAL_ARTIFACT)) {
             item.sellIn = item.sellIn - 1;
         }
     }
 
     private void handleExpiredItem(Item item) {
-        if (!item.name.equals("Aged Brie")) {
-            if (!item.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
+        if (!item.name.equals(AGED_BRIE)) {
+            if (!item.name.equals(BACKSTAGE_PASS)) {
                 if (item.quality > 0) {
-                    if (!item.name.equals("Sulfuras, Hand of Ragnaros")) {
+                    if (!item.name.equals(SULFURAS)) {
                         item.quality = item.quality - 1;
-                        if (item.name.equals("Conjured Mana Cake")) {
+                        if (item.name.equals(CONJURED_CAKE)) {
                             item.quality = item.quality - 1; // Extra degradation
                         }
                         // Handle perishable post-sellIn
-                        if (item.name.contains("Perishable")) {
+                        if (item.name.contains(PERISHABLE)) {
                             item.quality = item.quality - 2;
                         }
                     }
@@ -91,14 +98,14 @@ public class GildedRose {
             }
         }
         // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-        if (item.name.equals("Eternal Artifact") && item.quality < 50) {
+        if (item.name.equals(ETERNAL_ARTIFACT) && item.quality < 50) {
             item.quality = item.quality + 1;
         }
     }
 
     // Ensure quality bounds
     private void applyQualityBounds(Item item) {
-        if (item.name.equals("Sulfuras, Hand of Ragnaros")) {
+        if (item.name.equals(SULFURAS)) {
             return;
         }
 
