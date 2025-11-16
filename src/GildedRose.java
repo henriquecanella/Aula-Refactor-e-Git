@@ -6,86 +6,107 @@ public class GildedRose {
     }
 
     public void updateQuality() {
-        for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals("Aged Brie")
-                    && !items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")
-                    && !items[i].name.equals("Eternal Artifact")) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                        items[i].quality = items[i].quality - 1;
-                        // Additional degradation for perishable items
-                        if (items[i].name.contains("Perishable")) {
-                            items[i].quality = items[i].quality - 1;
+        for (Item item : items) {
+            updateItemQuality(item);
+        }
+    }
+
+    private void updateItemQuality(Item item) {
+        updateItemQualityLogic(item);
+        updateItemSellIn(item);
+        if (item.sellIn < 0) {
+            handleExpiredItem(item);
+        }
+        applyQualityBounds(item);
+    }
+
+    private void updateItemQualityLogic(Item item) {
+        if (!item.name.equals("Aged Brie")
+                && !item.name.equals("Backstage passes to a TAFKAL80ETC concert")
+                && !item.name.equals("Eternal Artifact")) {
+            if (item.quality > 0) {
+                if (!item.name.equals("Sulfuras, Hand of Ragnaros")) {
+                    item.quality = item.quality - 1;
+                    // Additional degradation for perishable items
+                    if (item.name.contains("Perishable")) {
+                        item.quality = item.quality - 1;
+                    }
+                    // Conjured items degrade twice as fast
+                    if (item.name.equals("Conjured Mana Cake")) {
+                        item.quality = item.quality - 1;
+                    }
+                }
+            }
+        } else {
+            if (item.quality < 50) {
+                item.quality = item.quality + 1;
+                if (item.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
+                    if (item.sellIn < 11) {
+                        if (item.quality < 50) {
+                            item.quality = item.quality + 1;
                         }
-                        // Conjured items degrade twice as fast
-                        if (items[i].name.equals("Conjured Mana Cake")) {
-                            items[i].quality = items[i].quality - 1;
+                    }
+                    if (item.sellIn < 6) {
+                        if (item.quality < 50) {
+                            item.quality = item.quality + 1;
+                        }
+                    }
+                } else if (item.name.equals("Eternal Artifact")) {
+                    // Increases quality over time, but slowly
+                    if (item.sellIn % 2 == 0) {
+                        item.quality = item.quality + 1;
+                    }
+                }
+            }
+        }
+    }
+
+    private void updateItemSellIn(Item item) {
+        if (!item.name.equals("Sulfuras, Hand of Ragnaros") && !item.name.equals("Eternal Artifact")) {
+            item.sellIn = item.sellIn - 1;
+        }
+    }
+
+    private void handleExpiredItem(Item item) {
+        if (!item.name.equals("Aged Brie")) {
+            if (!item.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
+                if (item.quality > 0) {
+                    if (!item.name.equals("Sulfuras, Hand of Ragnaros")) {
+                        item.quality = item.quality - 1;
+                        if (item.name.equals("Conjured Mana Cake")) {
+                            item.quality = item.quality - 1; // Extra degradation
+                        }
+                        // Handle perishable post-sellIn
+                        if (item.name.contains("Perishable")) {
+                            item.quality = item.quality - 2;
                         }
                     }
                 }
             } else {
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                    if (items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].sellIn < 11) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                        if (items[i].sellIn < 6) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    } else if (items[i].name.equals("Eternal Artifact")) {
-                        // Increases quality over time, but slowly
-                        if (items[i].sellIn % 2 == 0) {
-                            items[i].quality = items[i].quality + 1;
-                        }
-                    }
-                }
+                item.quality = item.quality - item.quality;
             }
+        } else {
+            if (item.quality < 50) {
+                item.quality = item.quality + 1;
+            }
+        }
+        // Additional logic for eternal items after sellIn (though sellIn doesn't change)
+        if (item.name.equals("Eternal Artifact") && item.quality < 50) {
+            item.quality = item.quality + 1;
+        }
+    }
 
-            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros") && !items[i].name.equals("Eternal Artifact")) {
-                items[i].sellIn = items[i].sellIn - 1;
-            }
+    // Ensure quality bounds
+    private void applyQualityBounds(Item item) {
+        if (item.name.equals("Sulfuras, Hand of Ragnaros")) {
+            return;
+        }
 
-            if (items[i].sellIn < 0) {
-                if (!items[i].name.equals("Aged Brie")) {
-                    if (!items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                                items[i].quality = items[i].quality - 1;
-                                if (items[i].name.equals("Conjured Mana Cake")) {
-                                    items[i].quality = items[i].quality - 1; // Extra degradation
-                                }
-                                // Handle perishable post-sellIn
-                                if (items[i].name.contains("Perishable")) {
-                                    items[i].quality = items[i].quality - 2;
-                                }
-                            }
-                        }
-                    } else {
-                        items[i].quality = items[i].quality - items[i].quality;
-                    }
-                } else {
-                    if (items[i].quality < 50) {
-                        items[i].quality = items[i].quality + 1;
-                    }
-                }
-                // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-                if (items[i].name.equals("Eternal Artifact") && items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                }
-            }
-
-            // Ensure quality bounds
-            if (items[i].quality > 50 && !items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                items[i].quality = 50;
-            }
-            if (items[i].quality < 0) {
-                items[i].quality = 0;
-            }
+        if (item.quality > 50) {
+            item.quality = 50;
+        }
+        if (item.quality < 0) {
+            item.quality = 0;
         }
     }
 }
