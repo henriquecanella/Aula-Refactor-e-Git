@@ -22,17 +22,10 @@ public class Relatorio {
     }
     
     public void imprimir() {
-        // Formatação do título
-        String tituloFormatado = "=== " + titulo.toUpperCase() + " ===";
-        System.out.println(tituloFormatado);
-        
-        // Formatação do conteúdo
-        String conteudoFormatado = "  " + conteudo.replace("\n", "\n  ");
-        System.out.println(conteudoFormatado);
-        
-        // Formatação do rodapé
-        String rodapeFormatado = "--- " + rodape + " ---";
-        System.out.println(rodapeFormatado);
+        FormatadorRelatorio formatador = new FormatadorRelatorio();
+        formatador.formatarTitulo(titulo);
+        formatador.formatarConteudo(conteudo);
+        formatador.formatarRodape(rodape);
     }
     
     public double calcularTotal(double[] valores) {

@@ -12,16 +12,15 @@ package remocaodeflags;
  */
 public class ProcessadorPedido {
     
-    public void processar(Pedido pedido, boolean aplicarDesconto) {
+    public void processarPedidoComDesconto(Pedido pedido) {
+        double valor = pedido.getValor() * 0.9;
+        System.out.println("Desconto aplicado: " + valor);
+        pedido.setValor(valor);
+    }
+
+    public void processarPedidoSemDesconto(Pedido pedido) {
         double valor = pedido.getValor();
-        
-        if (aplicarDesconto) {
-            valor = valor * 0.9;
-            System.out.println("Desconto aplicado: " + valor);
-        } else {
-            System.out.println("Valor sem desconto: " + valor);
-        }
-        
+        System.out.println("Valor sem desconto: " + valor);
         pedido.setValor(valor);
     }
 }
