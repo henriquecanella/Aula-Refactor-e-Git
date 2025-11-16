@@ -11,15 +11,15 @@ package renomeacao;
  */
 public class Processador {
     
-    public void proc(String txt, int n) {
-        String r = "";
-        for (int i = 0; i < n; i++) {
-            r = r + txt;
+    public void repetirString(String texto, int vezes) {
+        String resultado = "";
+        for (int i = 0; i < vezes; i++) {
+            resultado = resultado + texto;
         }
-        System.out.println(r);
+        System.out.println(resultado);
     }
     
-    public int calc(int a, int b) {
+    public int calcularOperacao(int a, int b) {
         return a * b + a + b;
     }
 }
