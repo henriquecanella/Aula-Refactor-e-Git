@@ -14,43 +14,56 @@ public class GildedRose {
         this.items = items;
     }
 
+    // Refactoring 2: Métodos Auxiliares
+    private void incrementQuality(Item item) {
+        if (item.quality < 50) {
+            item.quality++;
+        }
+    }
+
+    private void decrementQuality(Item item) {
+        if (item.quality > 0) {
+            item.quality--;
+        }
+    }
+    
+    private void ensureQualityBounds(Item item) {
+        if (item.name.equals(SULFURAS)) {
+            return;
+        }
+        if (item.quality > 50) item.quality = 50;
+        if (item.quality < 0) item.quality = 0;
+    }
+
+
     public void updateQuality() {
         for (int i = 0; i < items.length; i++) {
             if (!items[i].name.equals(AGED_BRIE)
                     && !items[i].name.equals(BACKSTAGE_PASSES)
                     && !items[i].name.equals(CONJURED)
                     && !items[i].name.equals(ETERNAL_ARTIFACT)) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals(SULFURAS)) {
-                        items[i].quality = items[i].quality - 1;
-                        // Additional degradation for perishable items
-                        if (items[i].name.contains(PERISHABLE_TOKEN)) {
-                            items[i].quality = items[i].quality - 1;
-                        }
+                
+                if (!items[i].name.equals(SULFURAS)) {
+                    decrementQuality(items[i]);
+                    if (items[i].name.contains(PERISHABLE_TOKEN)) {
+                        decrementQuality(items[i]);
                     }
                 }
+
             } else {
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-                    if (items[i].name.equals(BACKSTAGE_PASSES)) {
-                        if (items[i].sellIn < 11) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                        if (items[i].sellIn < 6) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    } else if (items[i].name.equals(CONJURED)) {
-                        // Conjured items degrade twice as fast
-                        items[i].quality = items[i].quality + 1; // But for quality increase? Wait, adjust logic
-                    } else if (items[i].name.equals(ETERNAL_ARTIFACT)) {
-                        // Increases quality over time, but slowly
-                        if (items[i].sellIn % 2 == 0) {
-                            items[i].quality = items[i].quality + 1;
-                        }
+                incrementQuality(items[i]);
+                
+                if (items[i].name.equals(BACKSTAGE_PASSES)) {
+                    if (items[i].sellIn < 11) {
+                        incrementQuality(items[i]);
+                    }
+                    if (items[i].sellIn < 6) {
+                        incrementQuality(items[i]);
+                    }
+                } else if (items[i].name.equals(CONJURED)) {
+                } else if (items[i].name.equals(ETERNAL_ARTIFACT)) {
+                    if (items[i].sellIn % 2 != 0) {
+                         decrementQuality(items[i]);
                     }
                 }
             }
@@ -62,39 +75,32 @@ public class GildedRose {
             if (items[i].sellIn < 0) {
                 if (!items[i].name.equals(AGED_BRIE)) {
                     if (!items[i].name.equals(BACKSTAGE_PASSES)) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals(SULFURAS)) {
-                                items[i].quality = items[i].quality - 1;
-                                if (items[i].name.equals(CONJURED)) {
-                                    items[i].quality = items[i].quality - 1; // Extra degradation
-                                }
-                                // Handle perishable post-sellIn
-                                if (items[i].name.contains(PERISHABLE_TOKEN)) {
-                                    items[i].quality = items[i].quality - 2;
-                                }
+                        
+                        if (!items[i].name.equals(SULFURAS)) {
+                            decrementQuality(items[i]);
+                            
+                            if (items[i].name.equals(CONJURED)) {
+                                decrementQuality(items[i]);
+                            }
+                            if (items[i].name.contains(PERISHABLE_TOKEN)) {
+                                decrementQuality(items[i]);
+                                decrementQuality(items[i]); 
                             }
                         }
+
                     } else {
-                        items[i].quality = items[i].quality - items[i].quality;
+                        items[i].quality = 0;                    
                     }
                 } else {
-                    if (items[i].quality < 50) {
-                        items[i].quality = items[i].quality + 1;
-                    }
+                    incrementQuality(items[i]);
                 }
-                // Additional logic for eternal items after sellIn (though sellIn doesn't change)
-                if (items[i].name.equals(ETERNAL_ARTIFACT) && items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
+                
+                if (items[i].name.equals(ETERNAL_ARTIFACT)) {
+                    incrementQuality(items[i]);
                 }
             }
 
-            // Ensure quality bounds
-            if (items[i].quality > 50 && !items[i].name.equals(SULFURAS)) {
-                items[i].quality = 50;
-            }
-            if (items[i].quality < 0) {
-                items[i].quality = 0;
-            }
+            ensureQualityBounds(items[i]);
         }
     }
 }
